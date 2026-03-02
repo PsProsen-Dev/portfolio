@@ -1,139 +1,134 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { ArrowRight, Github, Twitter, Linkedin, ExternalLink } from "lucide-react";
+import { motion, useMotionValue, useSpring } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, Github, Twitter, Linkedin, Sparkles } from "lucide-react";
 
-const socials = [
-  { icon: Github,   href: "https://github.com/PsProsen-Dev",               label: "GitHub"   },
-  { icon: Twitter,  href: "https://twitter.com/ProsenPs",                   label: "Twitter"  },
-  { icon: Linkedin, href: "https://linkedin.com/in/psprosen",               label: "LinkedIn" },
+const ROLES = [
+  "Full-Stack Developer",
+  "Founder of WDM",
+  "AI Builder (Jarvis RTX\u26a1)",
+  "Hinglish Blogger",
 ];
 
-export default function Hero() {
+const STATS = [
+  { value: "13+",   label: "GitHub Stars",        color: "text-yellow-400" },
+  { value: "\u20b95K",  label: "First project earned", color: "text-green-400"  },
+  { value: "24/7",  label: "AI system uptime",     color: "text-blue-400"   },
+  { value: "3",     label: "Roles, 1 vision",      color: "text-purple-400" },
+];
+
+function TypewriterRole() {
+  const [idx, setIdx]             = useState(0);
+  const [displayed, setDisplayed] = useState("");
+  const [deleting, setDeleting]   = useState(false);
+  const [paused, setPaused]       = useState(false);
+
+  useEffect(() => {
+    if (paused) {
+      const t = setTimeout(() => { setDeleting(true); setPaused(false); }, 1800);
+      return () => clearTimeout(t);
+    }
+    const target = ROLES[idx];
+    if (!deleting && displayed.length < target.length) {
+      const t = setTimeout(() => setDisplayed(target.slice(0, displayed.length + 1)), 55);
+      return () => clearTimeout(t);
+    }
+    if (!deleting && displayed.length === target.length) { setPaused(true); return; }
+    if (deleting && displayed.length > 0) {
+      const t = setTimeout(() => setDisplayed(displayed.slice(0, -1)), 28);
+      return () => clearTimeout(t);
+    }
+    if (deleting && displayed.length === 0) {
+      setDeleting(false);
+      setIdx((i) => (i + 1) % ROLES.length);
+    }
+  }, [displayed, deleting, paused, idx]);
+
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Ambient glow background */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-indigo-600/15 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-purple-600/10 rounded-full blur-3xl" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-blue-600/5 rounded-full blur-3xl" />
-      </div>
+    <span className="gradient-text font-bold">
+      {displayed}
+      <span className="cursor-blink text-indigo-400">|</span>
+    </span>
+  );
+}
+
+export default function Hero() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const springX = useSpring(mouseX, { stiffness: 60, damping: 20 });
+  const springY = useSpring(mouseY, { stiffness: 60, damping: 20 });
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const onMove = (e: MouseEvent) => {
+      const r = el.getBoundingClientRect();
+      mouseX.set(e.clientX - r.left - r.width / 2);
+      mouseY.set(e.clientY - r.top - r.height / 2);
+    };
+    el.addEventListener("mousemove", onMove);
+    return () => el.removeEventListener("mousemove", onMove);
+  }, [mouseX, mouseY]);
+
+  return (
+    <section ref={containerRef} className="relative min-h-screen flex items-center justify-center overflow-hidden dot-grid">
+      <motion.div style={{ x: springX, y: springY }} className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[520px] rounded-full" aria-hidden>
+        <div className="w-full h-full rounded-full bg-indigo-600/10 blur-[80px]" />
+      </motion.div>
 
       <div className="relative z-10 max-w-5xl mx-auto px-6 text-center">
-        {/* Badge */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass border border-indigo-500/20 text-indigo-300 text-sm mb-8"
-        >
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-500" />
-          </span>
-          Available for freelance projects
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-strong text-sm mb-8 shimmer">
+          <Sparkles size={13} className="text-indigo-400" />
+          <span className="text-indigo-300 font-medium">Open to freelance \u00b7 Based in West Bengal</span>
         </motion.div>
 
-        {/* Headline */}
-        <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.2 }}
-          className="text-5xl md:text-7xl font-bold tracking-tight leading-[1.1] mb-6"
-        >
-          Hi, I&apos;m{" "}
-          <span className="gradient-text">Prosenjit Paul</span>
+        <motion.h1 initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.12 }} className="text-5xl md:text-7xl font-extrabold tracking-tight leading-[1.08] mb-5">
+          Prosenjit Paul
           <br />
-          <span className="text-gray-300 text-4xl md:text-5xl font-semibold">
-            (aka Prosen)
-          </span>
+          <span className="text-gray-400 text-3xl md:text-4xl font-semibold">(aka Prosen)</span>
         </motion.h1>
 
-        {/* Sub-headline */}
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.35 }}
-          className="text-xl md:text-2xl text-gray-400 max-w-3xl mx-auto leading-relaxed mb-4"
-        >
-          Full-Stack Developer · Founder of{" "}
-          <a
-            href="https://wedigitalmitra.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-indigo-400 hover:text-indigo-300 transition-colors"
-          >
-            We Digital Mitra
-          </a>{" "}
-          · Builder of Jarvis RTX⚡ AI
-        </motion.p>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }} className="text-xl md:text-2xl text-gray-400 mb-10 min-h-[2rem]">
+          <TypewriterRole />
+        </motion.div>
 
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.45 }}
-          className="text-base text-gray-500 mb-10"
-        >
-          Jalpaiguri, West Bengal, India 🇮🇳
-        </motion.p>
-
-        {/* CTAs */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.55 }}
-          className="flex flex-wrap items-center justify-center gap-4 mb-12"
-        >
-          <a
-            href="#projects"
-            className="group flex items-center gap-2 px-6 py-3 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition-all duration-200 hover:shadow-lg hover:shadow-indigo-500/25"
-          >
-            View My Work
-            <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55 }} className="flex flex-wrap gap-3 justify-center mb-14">
+          <a href="#projects" className="group inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition-all duration-200 hover:shadow-lg hover:shadow-indigo-500/30 hover:-translate-y-0.5">
+            View Work <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
           </a>
-          <a
-            href="#contact"
-            className="flex items-center gap-2 px-6 py-3 rounded-full glass border border-white/10 text-gray-300 hover:text-white hover:border-indigo-500/50 font-medium transition-all duration-200"
-          >
-            Get in Touch
+          <a href="#contact" className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full glass-strong text-gray-300 hover:text-white font-semibold text-sm transition-all duration-200 hover:-translate-y-0.5">
+            Let\u2019s Talk
           </a>
         </motion.div>
 
-        {/* Social links */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.7 }}
-          className="flex items-center justify-center gap-5"
-        >
-          {socials.map(({ icon: Icon, href, label }) => (
-            <a
-              key={label}
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={label}
-              className="p-2.5 rounded-xl glass border border-white/5 text-gray-500 hover:text-indigo-400 hover:border-indigo-500/30 transition-all duration-200"
-            >
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }} className="flex flex-wrap justify-center gap-3 mb-14">
+          {STATS.map((s) => (
+            <div key={s.label} className="glass-strong rounded-xl px-4 py-2.5 flex flex-col items-center min-w-[90px]">
+              <span className={`text-xl font-bold ${s.color}`}>{s.value}</span>
+              <span className="text-xs text-gray-500 mt-0.5 text-center leading-tight">{s.label}</span>
+            </div>
+          ))}
+        </motion.div>
+
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.85 }} className="flex justify-center gap-4">
+          {[
+            { Icon: Github,   href: "https://github.com/PsProsen-Dev",  label: "GitHub"   },
+            { Icon: Twitter,  href: "https://twitter.com/ProsenPs",      label: "Twitter"  },
+            { Icon: Linkedin, href: "https://linkedin.com/in/psprosen",  label: "LinkedIn" },
+          ].map(({ Icon, href, label }) => (
+            <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}
+              className="p-2.5 rounded-full glass hover:glass-strong text-gray-400 hover:text-white transition-all duration-200 hover:-translate-y-1 hover:shadow-md hover:shadow-indigo-500/20">
               <Icon size={18} />
             </a>
           ))}
         </motion.div>
       </div>
 
-      {/* Scroll indicator */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.2 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-gray-600"
-      >
-        <span className="text-xs tracking-widest uppercase">Scroll</span>
-        <motion.div
-          animate={{ y: [0, 6, 0] }}
-          transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
-          className="w-px h-8 bg-gradient-to-b from-gray-600 to-transparent"
-        />
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }} className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-gray-600">
+        <span className="text-xs tracking-widest uppercase font-mono">Scroll</span>
+        <motion.div animate={{ y: [0, 6, 0] }} transition={{ repeat: Infinity, duration: 1.6, ease: "easeInOut" }} className="w-px h-6 bg-gradient-to-b from-indigo-500/60 to-transparent" />
       </motion.div>
     </section>
   );
