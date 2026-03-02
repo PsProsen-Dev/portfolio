@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { Mail, Github, Twitter, Linkedin, Instagram, ArrowUpRight } from "lucide-react";
 
 const links = [
-  { icon: Mail,      label: "Email",     value: "psprosen.me@gmail.com",     href: "mailto:psprosen.me@gmail.com",       color: "hover:text-red-400"  },
+  { icon: Mail,      label: "Email",     value: "contact@psprosen.me",    href: "mailto:contact@psprosen.me",       color: "hover:text-red-400"  },
   { icon: Github,    label: "GitHub",    value: "@PsProsen-Dev",              href: "https://github.com/PsProsen-Dev",   color: "hover:text-gray-200" },
   { icon: Twitter,   label: "Twitter/X", value: "@ProsenPs",                  href: "https://twitter.com/ProsenPs",      color: "hover:text-sky-400"  },
   { icon: Linkedin,  label: "LinkedIn",  value: "psprosen",                   href: "https://linkedin.com/in/psprosen",  color: "hover:text-blue-400" },
@@ -22,8 +22,8 @@ export default function Contact() {
           <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-purple-600/15 rounded-full blur-3xl pointer-events-none" />
           <span className="inline-block text-indigo-400 text-xs font-mono uppercase tracking-[0.2em] border border-indigo-500/25 rounded-full px-3 py-1 mb-5">Contact</span>
           <h2 className="text-4xl md:text-5xl font-extrabold mb-4">Let&apos;s <span className="gradient-text">Work Together</span></h2>
-          <p className="text-gray-400 max-w-md mx-auto leading-relaxed mb-8">Open to freelance projects, collabs, and interesting builds. West Bengal, India \u2192 working globally.</p>
-          <a href="mailto:psprosen.me@gmail.com" className="inline-flex items-center gap-2 px-7 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition-all duration-200 hover:shadow-xl hover:shadow-indigo-500/30 hover:-translate-y-0.5">
+          <p className="text-gray-400 max-w-md mx-auto leading-relaxed mb-8">Open to freelance projects, collabs, and interesting builds. West Bengal, India &#8594; working globally.</p>
+          <a href="mailto:contact@psprosen.me" className="inline-flex items-center gap-2 px-7 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition-all duration-200 hover:shadow-xl hover:shadow-indigo-500/30 hover:-translate-y-0.5">
             <Mail size={16} /> Send a Message
           </a>
         </motion.div>
